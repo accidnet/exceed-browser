@@ -1,0 +1,56 @@
+name: Build and verify Exceed Browser
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+      - name: Verify host
+        working-directory: host
+        run: |
+          go test ./...
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          go vet ./...
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe" | Select-Object -First 1
+          if (-not $compiler) { throw "Install Inno Setup on the runner" }
+          $env:ISCC = $compiler.FullName
+          node packaging/build-windows.mjs
+      - name: Install and exercise the shipped Chromium engine
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem 'dist/*setup.exe').FullName
+          $installed = Start-Process -Wait -PassThru -WindowStyle Hidden -FilePath $setup -ArgumentList '/VERYSILENT','/NORESTART','/SUPPRESSMSGBOXES'
+          if ($installed.ExitCode) { exit $installed.ExitCode }
+          node tests/browser-harness.mjs "$env:LOCALAPPDATA\Programs\Exceed Browser\engine\chrome.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ExceedBrowser-windows-x64
+          path: dist/
+          compression-level: 0
+
+  mac-host:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: false
+      - name: Compile the macOS model host
+        working-directory: host
+        run: go build -o "$RUNNER_TEMP/ExceedHost" .

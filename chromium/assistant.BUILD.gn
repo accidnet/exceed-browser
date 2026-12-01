@@ -1,0 +1,23 @@
+# stage-assistant.mjs copies this file and generates the two lists beside it.
+import("assistant_files.gni")
+
+foreach(kind, [ "files", "icons" ]) {
+  _assets = assistant_files
+  _folder = "exceed_assistant"
+  if (kind == "icons") {
+    _assets = assistant_icons
+    _folder += "/icons"
+  }
+
+  if (is_mac) {
+    bundle_data("assistant_" + kind) {
+      sources = _assets
+      outputs = [ "{{bundle_resources_dir}}/$_folder/{{source_file_part}}" ]
+    }
+  } else if (is_win) {
+    copy("assistant_" + kind) {
+      sources = _assets
+      outputs = [ "$root_out_dir/resources/$_folder/{{source_file_part}}" ]
+    }
+  }
+}

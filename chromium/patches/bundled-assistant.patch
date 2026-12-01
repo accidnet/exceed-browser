@@ -1,0 +1,46 @@
+diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
+index 06bfcf5..125ea78 100644
+--- a/chrome/BUILD.gn
++++ b/chrome/BUILD.gn
+@@ -248,2 +248,4 @@ if (!is_android && !is_mac) {
+         "//components/crash/win:chrome_wer",
++        "//exceed:assistant_files",
++        "//exceed:assistant_icons",
+       ]
+@@ -1406,2 +1408,4 @@ if (is_win) {
+       ":chrome_framework_resources",
++      "//exceed:assistant_files",
++      "//exceed:assistant_icons",
+       ":optimization_guide_library",
+diff --git a/chrome/browser/extensions/extension_service.cc b/chrome/browser/extensions/extension_service.cc
+index bbfff3d..fb23de6 100644
+--- a/chrome/browser/extensions/extension_service.cc
++++ b/chrome/browser/extensions/extension_service.cc
+@@ -26,2 +26,3 @@
+ #include "base/one_shot_event.h"
++#include "base/path_service.h"
+ #include "base/stl_util.h"
+@@ -65,2 +66,3 @@
+ #include "chrome/common/buildflags.h"
++#include "chrome/common/chrome_paths.h"
+ #include "chrome/common/chrome_switches.h"
+@@ -375,2 +377,19 @@ void ExtensionService::Init() {
+     LoadExtensionsFromCommandLineFlag(switches::kLoadExtension);
++#if (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)) && !BUILDFLAG(GOOGLE_CHROME_BRANDING)
++    // Use the regular unpacked-extension loader so the assistant has the
++    // permissions in its manifest, not the privileges of a component extension.
++    // This path is fixed at build time and is never derived from an argument.
++    if (profile_->IsRegularProfile() &&
++        !command_line_->HasSwitch(switches::kDisableExtensionsExcept) &&
++        !safe_browsing::IsEnhancedProtectionEnabled(*profile_->GetPrefs()) &&
++        !ShouldBlockCommandLineExtension(*profile_)) {
++      base::FilePath resources;
++      if (base::PathService::Get(chrome::DIR_RESOURCES, &resources)) {
++        std::string assistant_id;
++        UnpackedInstaller::Create(profile_)->LoadFromCommandLine(
++            resources.AppendASCII("exceed_assistant"), &assistant_id,
++            /*only_allow_apps=*/false);
++      }
++    }
++#endif
+   }

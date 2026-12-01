@@ -1,0 +1,20 @@
+diff --git a/chrome/app/theme/chromium/BRANDING b/chrome/app/theme/chromium/BRANDING
+--- a/chrome/app/theme/chromium/BRANDING
++++ b/chrome/app/theme/chromium/BRANDING
+@@ -1,10 +1,10 @@
+ COMPANY_FULLNAME=The Chromium Authors
+ COMPANY_SHORTNAME=The Chromium Authors
+-PRODUCT_FULLNAME=Chromium
++PRODUCT_FULLNAME=Exceed Browser
+-PRODUCT_SHORTNAME=Chromium
++PRODUCT_SHORTNAME=Exceed Browser
+-PRODUCT_INSTALLER_FULLNAME=Chromium Installer
++PRODUCT_INSTALLER_FULLNAME=Exceed Browser Installer
+-PRODUCT_INSTALLER_SHORTNAME=Chromium Installer
++PRODUCT_INSTALLER_SHORTNAME=Exceed Browser Installer
+ COPYRIGHT=Copyright @LASTCHANGE_YEAR@ The Chromium Authors. All rights reserved.
+-MAC_BUNDLE_ID=org.chromium.Chromium
++MAC_BUNDLE_ID=org.accidnet.ExceedBrowser
+-MAC_CREATOR_CODE=Cr24
++MAC_CREATOR_CODE=Excd
+ MAC_TEAM_ID=
