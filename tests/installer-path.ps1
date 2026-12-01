@@ -31,7 +31,16 @@ $location = (Get-ItemProperty -LiteralPath $registeredApp).InstallLocation.TrimE
 if ($location -ne $custom) { throw "Unexpected installation location: $location" }
 $manifest = (Get-Item 'HKCU:\Software\Chromium\NativeMessagingHosts\com.exceed.browser').GetValue('')
 if ($manifest -ne "$custom\host\com.exceed.browser.json") { throw "Native host registered to wrong location: $manifest" }
-$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) 'Exceed Browser.lnk'))
-if ($shortcut.TargetPath -ne "$custom\Exceed.exe") { throw 'Start Menu points to old location' }
+$menu = [Environment]::GetFolderPath('Programs')
+$shortcut = Get-Item -LiteralPath (Join-Path $menu 'Exceed Browser.lnk')
+$shell = New-Object -ComObject Shell.Application
+$link = $shell.Namespace($shortcut.DirectoryName).ParseName($shortcut.Name)
+$target = $link.ExtendedProperty('System.Link.TargetParsingPath')
+if ([string]::IsNullOrWhiteSpace($target)) { throw "Cannot resolve shortcut: $($shortcut.FullName)" }
+# Shell links may expose the Windows short (8.3) form of a Unicode path.
+$canonical = & node -e "console.log(require('fs').realpathSync.native(process.argv[1]))" $target
+if ($LASTEXITCODE -ne 0) { throw "Invalid shortcut target: $target (expected $custom\Exceed.exe)" }
+$expected = & node -e "console.log(require('fs').realpathSync.native(process.argv[1]))" "$custom\Exceed.exe"
+if ($canonical -ne $expected) { throw "Shortcut points to '$canonical', expected '$expected'" }
 node tests/browser-harness.mjs "$custom\engine\chrome.exe"
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
