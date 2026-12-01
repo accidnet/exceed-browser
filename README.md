@@ -6,7 +6,7 @@ Windows에 설치해서 사용하는 Chromium 기반 AI 브라우저입니다. �
 
 ## 처음 사용하기
 
-1. 릴리스의 `ExceedBrowser-…-windows-x64-setup.exe`를 실행한 뒤 시작 메뉴에서 **Exceed Browser**를 엽니다. 설치 파일에는 Chromium이 포함되어 있습니다. 설치판은 코드 서명 전이라 Windows가 게시자를 확인하지 못할 수 있습니다. 릴리스의 `SHA256SUMS.txt`와 다운로드한 파일의 `Get-FileHash` 결과를 비교할 수 있습니다.
+1. 릴리스의 `ExceedBrowser-…-windows-x64-setup.exe`를 실행합니다. **대상 위치 선택**에서 기본 경로를 사용하거나 **찾아보기**로 원하는 폴더를 고른 뒤 설치하세요. 재설치할 때는 이전 설치 경로가 표시됩니다. 설치가 끝나면 시작 메뉴에서 **Exceed Browser**를 엽니다. 설치 파일에는 Chromium이 포함되어 있습니다. 설치판은 코드 서명 전이라 Windows가 게시자를 확인하지 못할 수 있습니다. 릴리스의 `SHA256SUMS.txt`와 다운로드한 파일의 `Get-FileHash` 결과를 비교할 수 있습니다.
 2. 새 탭의 **연결 설정**에서 **ChatGPT 로그인**을 누릅니다. 인증을 끝내고 모델을 확인한 뒤 **이 모델 사용**을 누릅니다. OpenAI, Anthropic, Gemini는 API 키로도 연결할 수 있습니다. 사용 가능한 모델은 계정에 따라 달라집니다.
 3. 새 탭 검색은 DuckDuckGo로 시작하며 네이버·Google도 선택할 수 있습니다. 주소창 검색은 새 탭의 검색엔진 설정에서 사용할 공급자를 지정하세요.
 4. Exceed에서 사용할 사이트에 로그인합니다. **AI 패널 열기**, 도구 모음의 Exceed 아이콘 또는 **Alt+Shift+E**로 패널을 열고 탭을 선택한 뒤 작업을 입력합니다.

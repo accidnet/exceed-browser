@@ -13,6 +13,9 @@ AppPublisher=Exceed Browser contributors
 AppPublisherURL=https://github.com/accidnet/exceed-browser
 AppUpdatesURL=https://github.com/accidnet/exceed-browser/releases/latest
 DefaultDirName={localappdata}\Programs\Exceed Browser
+DisableDirPage=no
+UsePreviousAppDir=yes
+AlwaysShowDirOnReadyPage=yes
 DefaultGroupName=Exceed Browser
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -39,8 +42,9 @@ Source: "..\..\build\ExceedHost.exe"; DestDir: "{app}\host"; Flags: ignoreversio
 Source: "com.exceed.browser.json"; DestDir: "{app}\host"; Flags: ignoreversion
 Source: "{#EngineDir}\*"; DestDir: "{app}\engine"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\extension\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\..\THIRD_PARTY.md"; DestDir: "{app}"
 Source: "..\..\packaging\licenses\*"; DestDir: "{app}\licenses"
+; Finish relocation only after all new program files have been copied.
+Source: "..\..\THIRD_PARTY.md"; DestDir: "{app}"; Flags: ignoreversion; AfterInstall: FinishRelocation
 [Icons]
 Name: "{userprograms}\Exceed Browser"; Filename: "{app}\Exceed.exe"
 Name: "{userdesktop}\Exceed Browser"; Filename: "{app}\Exceed.exe"; Tasks: desktopicon
@@ -60,3 +64,5 @@ Root: HKCU; Subkey: "Software\Classes\{#ProfileId}\DefaultIcon"; ValueType: stri
 Root: HKCU; Subkey: "Software\Classes\{#ProfileId}\shell\open\command"; ValueType: string; ValueData: """{app}\Exceed.exe"" ""%1"""
 [Run]
 Filename: "{app}\Exceed.exe"; Description: "Exceed Browser"; Flags: nowait postinstall skipifsilent
+
+#include "relocate.iss"

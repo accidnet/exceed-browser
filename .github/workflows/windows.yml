@@ -30,13 +30,9 @@ jobs:
           if (-not $compiler) { throw "Install Inno Setup on the runner" }
           $env:ISCC = $compiler.FullName
           node packaging/build-windows.mjs
-      - name: Install and exercise the shipped Chromium engine
+      - name: Verify default installation, relocation, reinstallation and browser harness
         shell: pwsh
-        run: |
-          $setup = (Get-ChildItem 'dist/*setup.exe').FullName
-          $installed = Start-Process -Wait -PassThru -WindowStyle Hidden -FilePath $setup -ArgumentList '/VERYSILENT','/NORESTART','/SUPPRESSMSGBOXES'
-          if ($installed.ExitCode) { exit $installed.ExitCode }
-          node tests/browser-harness.mjs "$env:LOCALAPPDATA\Programs\Exceed Browser\engine\chrome.exe"
+        run: ./tests/installer-path.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: ExceedBrowser-windows-x64
