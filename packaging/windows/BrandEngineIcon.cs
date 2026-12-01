@@ -3,8 +3,9 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 
-// Build tool for the pinned unsigned Chromium PE. The named mainframe group is
-// also the shell's icon at index zero. Other groups (Incognito, PDF, etc.) stay intact.
+// Brand the pinned unsigned Chromium shell and window icons. chrome.exe uses
+// IDR_MAINFRAME; chrome.dll uses numeric group 101 for the running browser window.
+// Other groups (Incognito, PDF, etc.) stay intact.
 internal static class BrandEngineIcon
 {
     const ushort Language = 1033;
@@ -17,6 +18,8 @@ internal static class BrandEngineIcon
     [DllImport("kernel32")] static extern bool FreeLibrary(IntPtr module);
     [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern IntPtr FindResourceEx(IntPtr module, IntPtr type, string name, ushort language);
+    [DllImport("kernel32", EntryPoint = "FindResourceExW", SetLastError = true)]
+    static extern IntPtr FindNumericResourceEx(IntPtr module, IntPtr type, IntPtr name, ushort language);
     [DllImport("kernel32", EntryPoint = "FindResourceW", SetLastError = true)]
     static extern IntPtr FindNumericResource(IntPtr module, IntPtr name, IntPtr type);
     [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -33,7 +36,7 @@ internal static class BrandEngineIcon
         if (!success) throw new Win32Exception(Marshal.GetLastWin32Error());
     }
 
-    static void CheckTarget(string target, int count)
+    static void CheckTarget(string target, int count, ushort groupId)
     {
         using (var pe = new BinaryReader(File.OpenRead(target)))
         {
@@ -51,7 +54,10 @@ internal static class BrandEngineIcon
         Check(module != IntPtr.Zero);
         try
         {
-            Check(FindResourceEx(module, GroupType, GroupName, Language) != IntPtr.Zero);
+            IntPtr group = groupId == 0
+                ? FindResourceEx(module, GroupType, GroupName, Language)
+                : FindNumericResourceEx(module, GroupType, (IntPtr)groupId, Language);
+            Check(group != IntPtr.Zero);
             for (int i = 0; i < count; i++)
                 if (FindNumericResource(module, (IntPtr)(FirstImageId + i), IconType) != IntPtr.Zero)
                     throw new InvalidDataException("Reserved icon image ID already exists");
@@ -61,7 +67,11 @@ internal static class BrandEngineIcon
 
     static void Main(string[] args)
     {
-        if (args.Length != 2) throw new ArgumentException("BrandEngineIcon <staged chrome.exe> <exceed.ico>");
+        if (args.Length < 2 || args.Length > 3)
+            throw new ArgumentException("BrandEngineIcon <staged PE> <exceed.ico> [numeric group ID]");
+        ushort groupId = 0;
+        if (args.Length == 3 && (!ushort.TryParse(args[2], out groupId) || groupId == 0))
+            throw new ArgumentException("Numeric group ID must be between 1 and 65535");
         string target = Path.GetFullPath(args[0]);
         var ico = File.ReadAllBytes(args[1]);
         if (ico.Length < 6 || BitConverter.ToUInt32(ico, 0) != 0x10000)
@@ -69,7 +79,7 @@ internal static class BrandEngineIcon
         int count = BitConverter.ToUInt16(ico, 4);
         if (count < 1 || count > 32 || ico.Length < 6 + count * 16)
             throw new InvalidDataException("Invalid ICO directory");
-        CheckTarget(target, count);
+        CheckTarget(target, count, groupId);
 
         IntPtr edit = BeginUpdateResource(target, false);
         Check(edit != IntPtr.Zero);
@@ -91,7 +101,9 @@ internal static class BrandEngineIcon
                 Array.Copy(ico, entry, group, grouped, 12);
                 Array.Copy(BitConverter.GetBytes(id), 0, group, grouped + 12, 2);
             }
-            Check(UpdateResource(edit, GroupType, GroupName, Language, group, (uint)group.Length));
+            Check(groupId == 0
+                ? UpdateResource(edit, GroupType, GroupName, Language, group, (uint)group.Length)
+                : UpdateImage(edit, GroupType, (IntPtr)groupId, Language, group, (uint)group.Length));
         }
         catch
         {

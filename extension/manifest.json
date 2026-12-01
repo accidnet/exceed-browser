@@ -3,7 +3,7 @@
   "name": "Exceed Assistant",
   "short_name": "Exceed",
   "description": "선택한 탭에서 조사하고 작업하는 Exceed Browser의 AI 어시스턴트",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuJlr7CSncxwQvfFrI9FXHxJFL16az1IJoBt1iRP5+Tm4sHKiCNr3lGqvwBIq9lJsN31qcuymI4XpnL3dMLstnKmdnr0a96I7NVRISqax5E7tfsx1tA3n4HgzHbV9GXv/HbyqOHPKEzTV4gKQjfy7VT3ecf41JUSEeW3+jVvW84lmpaym2CVT64f9aMrm3+srPTJNK4pq4Ntf5W8E+8ySgQG/z4aAdpYiYvldo6JvEoYaQVX4OQRm3BabF9THIeTtdlU5pHmUtxIXT8S9l1cMXbeQE5eqjdPOv61vEOTf9Kha7Lx6V+LRN6bjsN/OrKMze2ovQD3dXdBXCpMVa2APBwIDAQAB",
   "minimum_chrome_version": "116",
   "icons": {

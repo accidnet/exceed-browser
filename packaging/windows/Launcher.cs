@@ -7,7 +7,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Exceed Browser")]
 [assembly: AssemblyProduct("Exceed Browser")]
 [assembly: AssemblyCompany("Exceed Browser contributors")]
-[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyVersion("0.1.2.0")]
 
 internal static class Launcher
 {

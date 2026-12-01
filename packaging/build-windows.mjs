@@ -59,6 +59,7 @@ try {
   const iconTool = path.join(build, 'BrandEngineIcon.exe');
   run(compiler, ['/nologo', '/codepage:65001', '/platform:x64', '/out:'+iconTool, path.join(root,'packaging','windows','BrandEngineIcon.cs')]);
   run(iconTool, [path.join(stagedEngine,'chrome.exe'), icon]);
+  run(iconTool, [path.join(stagedEngine,'chrome.dll'), icon, '101']);
   run(compiler,['/nologo','/codepage:65001','/target:winexe','/platform:x64','/win32icon:'+icon,'/out:'+path.join(build,'Exceed.exe'),path.join(root,'packaging','windows','Launcher.cs')]);
   run(process.env.GO_EXE || 'go',['build','-trimpath','-ldflags=-s -w','-o',path.join(build,'ExceedHost.exe'),'.'],path.join(root,'host'));
   const iscc = process.env.ISCC || path.join(process.env['ProgramFiles(x86)'],'Inno Setup 6','ISCC.exe');
